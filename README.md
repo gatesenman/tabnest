@@ -2,7 +2,15 @@
 
 **1.4.2** · 浏览器标签页快照与渐进整理工具：把一大堆标签收成可管理的快照，再逐步清理、对账和自动组织。
 
+## 下载
+
+当前 GitHub 上**没有**已发布的 Windows / macOS / Linux 安装包（无 Release）。打包脚本为 `npm run dist:win`（期望产物名 `TabNest-1.4.2-win-x64.exe`，见 `electron-builder.yml`）。本轮因磁盘空间不足（约 3.7G 可用），未交叉打包，也未触发 `v*` 标签上的多平台 Release 工作流。
+
+请从源码运行，或由维护者在有足够磁盘 / CI 的环境打包后发布。
+
 ## 界面截图
+
+以下为仓库已有真实产品界面（中文 UI），不是生成图。
 
 ![主界面（浅色）](docs/screenshots/main-light.png)
 
@@ -35,7 +43,7 @@
 
 ## 从源码运行
 
-源码在仓库根目录。本仓库不包含安装包。
+源码在仓库根目录。仓库当前没有已发布安装包（见上方「下载」）。
 
 ```bash
 npm install
@@ -73,7 +81,15 @@ npm run build
 
 **1.4.2** · Browser tab snapshot and gradual-cleanup tool: capture a pile of tabs as manageable snapshots, then clean, reconcile, and auto-organize them.
 
+## Download
+
+There is **no** published Windows / macOS / Linux installer on GitHub Releases yet. Packaging: `npm run dist:win` (expected artifact `TabNest-1.4.2-win-x64.exe` per `electron-builder.yml`). This pass did not build installers (about 3.7G free disk) and did not push a `v*` tag that would start the multi-OS release workflow.
+
+Run from source, or have a maintainer package and publish when disk/CI allow.
+
 ## Screenshots
+
+The images below are existing real product UI captures already in the repository (Chinese UI). They are not generated artwork.
 
 ![Main window, light theme](docs/screenshots/main-light.png)
 
@@ -106,7 +122,7 @@ npm run build
 
 ## Getting started
 
-Source is at the repository root. This repository does not include installers.
+Source is at the repository root. There is no published installer yet (see Download above).
 
 ```bash
 npm install
