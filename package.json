@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "cross-env ELECTRON_RUN_AS_NODE=1 electron node_modules/vitest/vitest.mjs run",
+    "test:node": "node --import ./tests/node/register.mjs --test tests/node/*.node-test.mjs",
     "test:e2e": "npm run build && playwright test",
     "icons": "node scripts/gen-icons.mjs",
     "postinstall": "electron-builder install-app-deps",

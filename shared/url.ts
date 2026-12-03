@@ -38,8 +38,20 @@ export function ensureHttp(url: string): string {
   const t = url.trim()
   if (!t) return t
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) return t
+  // mailto: / javascript: / data: / tel: 等非网页方案原样返回（isHttpUrl 会拒绝），不能被拼成 https://mailto:a@b.com；
+  // host:port（localhost:3000、a.com:8080）仍按网址处理
+  if (/^[a-z][a-z0-9+.-]*:(?!\d+(?:[/?#]|$))/i.test(t)) return t
   if (t.startsWith('//')) return 'https:' + t
   return 'https://' + t
+}
+
+/** A scheme-less token only counts as a URL when its host looks like one (has a dot, localhost, or an IP). */
+function plausibleUrl(raw: string): string | null {
+  const url = ensureHttp(raw)
+  if (!isHttpUrl(url)) return null
+  if (/^https?:\/\//i.test(raw.trim())) return url
+  const host = new URL(url).hostname
+  return host.includes('.') || host === 'localhost' || host.includes(':') ? url : null
 }
 
 export function isHttpUrl(url: string): boolean {
@@ -83,12 +95,12 @@ export function parseTabLines(text: string): { title: string; url: string }[] {
         const out: { title: string; url: string }[] = []
         for (const item of arr) {
           if (typeof item === 'string') {
-            const url = ensureHttp(item)
-            if (isHttpUrl(url)) out.push({ title: extractDomain(url), url })
+            const url = plausibleUrl(item)
+            if (url) out.push({ title: extractDomain(url), url })
           } else if (item && typeof item === 'object') {
             const o = item as Record<string, unknown>
-            const url = ensureHttp(String(o.url ?? o.href ?? ''))
-            if (isHttpUrl(url)) out.push({ title: String(o.title ?? o.name ?? extractDomain(url)), url })
+            const url = plausibleUrl(String(o.url ?? o.href ?? ''))
+            if (url) out.push({ title: String(o.title ?? o.name ?? extractDomain(url)), url })
           }
         }
         return out
@@ -101,7 +113,8 @@ export function parseTabLines(text: string): { title: string; url: string }[] {
   for (const raw of trimmed.split(/\r?\n/)) {
     const line = raw.trim()
     if (!line) continue
-    const md = line.match(/^[-*]?\s*\[([^\]]*)\]\(([^)\s]+)\)/)
+    // 链接地址允许一层括号（https://en.wikipedia.org/wiki/Foo_(bar)），否则会在第一个 ) 处被截断
+    const md = line.match(/^[-*]?\s*\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/)
     if (md) {
       const url = ensureHttp(md[2])
       if (isHttpUrl(url)) results.push({ title: md[1] || extractDomain(url), url })
@@ -109,8 +122,8 @@ export function parseTabLines(text: string): { title: string; url: string }[] {
     }
     if (line.includes('\t')) {
       const [a, b] = line.split('\t')
-      const url = ensureHttp((b ?? a).trim())
-      if (isHttpUrl(url)) results.push({ title: (b ? a.trim() : '') || extractDomain(url), url })
+      const url = plausibleUrl((b ?? a).trim())
+      if (url) results.push({ title: (b ? a.trim() : '') || extractDomain(url), url })
       continue
     }
     const pipe = line.match(/^(.+?)\s*\|\s*(https?:\/\/\S+)$/i)

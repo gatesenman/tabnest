@@ -12,6 +12,9 @@ export interface ClusterSuggestion {
 const SECOND_LEVEL = new Set(['com', 'net', 'org', 'gov', 'edu', 'co', 'ac'])
 /** github.com / docs.github.com → github.com; news.sina.com.cn → sina.com.cn */
 export function siteOf(domain: string): string {
+  const bare = domain.trim().toLowerCase().replace(/^\[|\]$/g, '')
+  // IP 地址没有「可注册域名」：192.168.1.5 不能被截成 1.5
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(bare) || bare.includes(':')) return bare
   const parts = domain
     .toLowerCase()
     .replace(/^www\./, '')
