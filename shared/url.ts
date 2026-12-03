@@ -38,6 +38,9 @@ export function ensureHttp(url: string): string {
   const t = url.trim()
   if (!t) return t
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) return t
+  // mailto: / javascript: / data: / tel: 等非网页方案原样返回（isHttpUrl 会拒绝），不能被拼成 https://mailto:a@b.com；
+  // host:port（localhost:3000、a.com:8080）仍按网址处理
+  if (/^[a-z][a-z0-9+.-]*:(?!\d+(?:[/?#]|$))/i.test(t)) return t
   if (t.startsWith('//')) return 'https:' + t
   return 'https://' + t
 }
