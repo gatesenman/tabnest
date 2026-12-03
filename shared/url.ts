@@ -45,6 +45,15 @@ export function ensureHttp(url: string): string {
   return 'https://' + t
 }
 
+/** A scheme-less token only counts as a URL when its host looks like one (has a dot, localhost, or an IP). */
+function plausibleUrl(raw: string): string | null {
+  const url = ensureHttp(raw)
+  if (!isHttpUrl(url)) return null
+  if (/^https?:\/\//i.test(raw.trim())) return url
+  const host = new URL(url).hostname
+  return host.includes('.') || host === 'localhost' || host.includes(':') ? url : null
+}
+
 export function isHttpUrl(url: string): boolean {
   try {
     const u = new URL(url)
@@ -86,12 +95,12 @@ export function parseTabLines(text: string): { title: string; url: string }[] {
         const out: { title: string; url: string }[] = []
         for (const item of arr) {
           if (typeof item === 'string') {
-            const url = ensureHttp(item)
-            if (isHttpUrl(url)) out.push({ title: extractDomain(url), url })
+            const url = plausibleUrl(item)
+            if (url) out.push({ title: extractDomain(url), url })
           } else if (item && typeof item === 'object') {
             const o = item as Record<string, unknown>
-            const url = ensureHttp(String(o.url ?? o.href ?? ''))
-            if (isHttpUrl(url)) out.push({ title: String(o.title ?? o.name ?? extractDomain(url)), url })
+            const url = plausibleUrl(String(o.url ?? o.href ?? ''))
+            if (url) out.push({ title: String(o.title ?? o.name ?? extractDomain(url)), url })
           }
         }
         return out
@@ -113,8 +122,8 @@ export function parseTabLines(text: string): { title: string; url: string }[] {
     }
     if (line.includes('\t')) {
       const [a, b] = line.split('\t')
-      const url = ensureHttp((b ?? a).trim())
-      if (isHttpUrl(url)) results.push({ title: (b ? a.trim() : '') || extractDomain(url), url })
+      const url = plausibleUrl((b ?? a).trim())
+      if (url) results.push({ title: (b ? a.trim() : '') || extractDomain(url), url })
       continue
     }
     const pipe = line.match(/^(.+?)\s*\|\s*(https?:\/\/\S+)$/i)
