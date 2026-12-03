@@ -101,7 +101,8 @@ export function parseTabLines(text: string): { title: string; url: string }[] {
   for (const raw of trimmed.split(/\r?\n/)) {
     const line = raw.trim()
     if (!line) continue
-    const md = line.match(/^[-*]?\s*\[([^\]]*)\]\(([^)\s]+)\)/)
+    // 链接地址允许一层括号（https://en.wikipedia.org/wiki/Foo_(bar)），否则会在第一个 ) 处被截断
+    const md = line.match(/^[-*]?\s*\[([^\]]*)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/)
     if (md) {
       const url = ensureHttp(md[2])
       if (isHttpUrl(url)) results.push({ title: md[1] || extractDomain(url), url })
